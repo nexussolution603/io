@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PAKISTAN FF GUILD CHAT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e10600">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--red:#e10600;--org:#ff4d00;--bg:#f4f1ef;--card:#fff;--txt:#17110f;--mut:#6f6560;--mine:#ffd9cf;--line:#e3dbd7}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0909;--card:#1a1413;--txt:#f5eeeb;--mut:#a39893;--mine:#5a1410;--line:#2c2321}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:linear-gradient(90deg,var(--red),var(--org));color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header b{flex:1;font-size:17px}
+button,input{font:inherit}button{cursor:pointer;border:0}
+input{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);box-sizing:border-box;width:100%;margin-bottom:10px}
+.pri{background:var(--red);color:#fff;border-radius:10px;padding:10px 16px}
+.sm{padding:6px 12px;border-radius:8px;background:var(--bg);color:var(--txt);border:1px solid var(--line)}
+.lnk{background:none;color:var(--org);padding:6px}
+.ib{background:rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:6px 10px}
+[hidden]{display:none!important}
+.box{margin:auto;padding:22px;width:100%;max-width:400px;box-sizing:border-box;text-align:center}
+#msg{color:var(--org);min-height:20px;margin:6px 0;font-size:14px}
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+#tabs button{flex:1;padding:11px 4px;background:none;color:var(--mut);border-bottom:3px solid transparent}
+#tabs button.on{color:var(--red);border-color:var(--red);font-weight:700}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
+#nav button{white-space:nowrap;padding:7px 13px;border-radius:99px;background:var(--bg);color:var(--txt);border:1px solid var(--line)}
+#nav button.on{background:var(--red);color:#fff;border-color:var(--red)}
+#ttl{padding:6px 12px;font-weight:700;color:var(--org)}
+#list{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:82%;padding:7px 10px;border-radius:12px;background:var(--card);align-self:flex-start;word-wrap:break-word;border:1px solid var(--line)}
+.m.me{align-self:flex-end;background:var(--mine)}
+.n{font-size:12px;font-weight:700;color:var(--org)}.t{font-size:11px;color:var(--mut);margin-left:6px}
+.x{float:right;background:none;color:var(--mut);padding:0 0 0 8px}
+#bar{display:flex;gap:8px;padding:8px;background:var(--card);border-top:1px solid var(--line)}#bar input{margin:0;border-radius:99px}
+.pane{overflow-y:auto;padding:10px;flex:1;text-align:left}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.row .i{flex:1;min-width:0}.s{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><b>PAKISTAN FF GUILD CHAT</b><button class="ib" id="out" hidden>Logout</button></header>
+<div id="msg" style="text-align:center"></div>
+
+<div class="box" id="auth" hidden>
+  <h2>Welcome, Warrior 🔥</h2>
+  <div id="fl"><input id="le" type="email" placeholder="Email" autocomplete="email"><input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="pri" id="bl">Login</button><br><button class="lnk" id="bf">Forgot password?</button><br><button class="lnk" id="br">Create account / Join Guild</button></div>
+  <div id="fr" hidden><input id="rn" maxlength="24" placeholder="Game name"><input id="ru" inputmode="numeric" maxlength="14" placeholder="Game UID"><input id="rg" inputmode="numeric" maxlength="14" placeholder="Guild UID"><input id="re" type="email" placeholder="Email"><input id="rp" type="password" placeholder="Password (min 8)" autocomplete="new-password">
+    <button class="pri" id="bs">Request Join</button><br><button class="lnk" id="bb">← Login</button></div>
+</div>
+<div class="box" id="reset" hidden><h3>New password</h3><input id="np" type="password" placeholder="New password (min 8)"><button class="pri" id="bn">Save</button></div>
+<div class="box" id="wait" hidden><h3 id="wt"></h3></div>
+
+<div id="app" hidden>
+  <div id="tabs"><button data-t="chat" class="on">💬 Chats</button><button data-t="mem">👥 Members</button><button data-t="adm" id="tadm" hidden>🛡 Admin</button></div>
+  <div class="view" id="v-chat"><div id="nav"></div><div id="ttl"></div><div id="list"></div>
+    <div id="bar"><input id="in" maxlength="2000" placeholder="Type a message…" autocomplete="off"><button class="pri" id="send">Send</button></div></div>
+  <div class="view" id="v-mem" hidden><div class="pane" id="memp"></div></div>
+  <div class="view" id="v-adm" hidden><div class="pane" id="admp"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* >>> PASTE YOUR VALUES (Supabase > Project Settings > API). Anon key is public by design; NEVER put service_role here. <<< */
+const SUPABASE_URL="https://dcvcimnexlerpsjzjixb.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_Umg5nv4-S4Nyr3MOWd6PsA_kBXAfWKi";
+const GUILD_UID="1041087402";
+
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let me=null,prof=null,members={},groups=[],room="general",roomLabel="General",ch=null,adm=null,poll=null,started=false;
+const msg=t=>{$("#msg").textContent=t||""};
+function show(v){["auth","reset","wait","app"].forEach(x=>$("#"+x).hidden=x!==v);$("#out").hidden=v==="auth"||v==="reset"}
+
+async function route(session){
+  clearInterval(poll);
+  if(!session){me=null;started=false;return show("auth")}
+  me=session.user;
+  const {data:p}=await sb.from("profiles").select("*").eq("id",me.id).maybeSingle();
+  prof=p;
+  if(!p||p.status!=="approved"){
+    show("wait");
+    $("#wt").textContent=!p||p.status==="pending"?"✅ Your request was sent to the admin. Chat opens once you are approved.":p.status==="banned"?"🚫 You are banned.":"❌ Your request was rejected.";
+    if(!p||p.status==="pending")poll=setInterval(async()=>{const {data}=await sb.auth.getSession();route(data.session)},8000);
+    return;
+  }
+  show("app");if(!started){started=true;await startApp()}
+}
+
+async function startApp(){
+  const [g,m]=await Promise.all([sb.from("groups").select("*").order("created_at"),sb.from("profiles").select("id,display_name,game_uid,status,role")]);
+  groups=g.data||[];members={};(m.data||[]).forEach(x=>{if(x.status==="approved")members[x.id]=x});
+  pills();renderMem();$("#tadm").hidden=prof.role!=="admin";
+  if(prof.role==="admin"){loadAdm();adm=sb.channel("adm").on("postgres_changes",{event:"*",schema:"public",table:"profiles"},p=>{if(p.eventType==="INSERT")alert_("🔔 New join request: "+p.new.display_name);loadAdm()}).subscribe()}
+  openRoom("general","General");
+}
+function alert_(t){msg(t);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+
+function pills(){
+  const n=$("#nav");n.textContent="";
+  groups.forEach(g=>{const b=mk("button",room===g.id?"on":"",(g.id==="announce"?"📢 ":"💬 ")+g.name);b.onclick=()=>openRoom(g.id,g.name);n.appendChild(b)});
+}
+function setTab(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["chat","mem","adm"].forEach(x=>$("#v-"+x).hidden=x!==t)}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{setTab(b.dataset.t);msg("")});
+
+async function openRoom(id,label){
+  room=id;roomLabel=label;pills();setTab("chat");$("#ttl").textContent=label;
+  const lock=id==="announce"&&prof.role!=="admin";$("#in").disabled=lock;$("#send").disabled=lock;
+  $("#in").placeholder=lock?"Only admin can post announcements":"Type a message…";
+  await loadMsgs();
+  if(ch)sb.removeChannel(ch);
+  ch=sb.channel("r"+Date.now()).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"room_id=eq."+id},p=>addMsg(p.new)).on("postgres_changes",{event:"DELETE",schema:"public",table:"messages"},()=>loadMsgs()).subscribe();
+}
+async function loadMsgs(){
+  const {data}=await sb.from("messages").select("*").eq("room_id",room).order("created_at",{ascending:false}).limit(100);
+  $("#list").textContent="";(data||[]).reverse().forEach(addMsg);
+}
+function addMsg(m){
+  const l=$("#list"),near=l.scrollHeight-l.scrollTop-l.clientHeight<150;
+  const mine=m.sender_id===me.id,el=mk("div","m"+(mine?" me":""));
+  const h=mk("div");h.append(mk("span","n",(members[m.sender_id]||{}).display_name||"Warrior"),mk("span","t",new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})));
+  if(mine||prof.role==="admin"){const x=mk("button","x","✕");x.onclick=async()=>{await sb.from("messages").delete().eq("id",m.id);loadMsgs()};h.appendChild(x)}
+  el.append(h,mk("div",null,m.body));l.appendChild(el);if(near||mine)l.scrollTop=l.scrollHeight;
+}
+async function send(){
+  const i=$("#in"),body=i.value.trim();if(!body)return;i.value="";
+  const {error}=await sb.from("messages").insert({room_id:room,sender_id:me.id,body});
+  if(error){i.value=body;msg(error.message.includes("Rate")?"Too fast, please wait a moment.":"Message not sent.")}
+}
+function dmId(o){return "dm_"+[me.id,o].sort().join("_")}
+function renderMem(){
+  const p=$("#memp");p.textContent="";p.appendChild(mk("h3",null,"Guild Members ("+Object.keys(members).length+")"));
+  Object.values(members).forEach(m=>{
+    const r=mk("div","row"),i=mk("div","i");i.append(mk("div",null,m.display_name+(m.id===me.id?" (you)":"")),mk("div","s","UID: "+m.game_uid));r.appendChild(i);
+    if(m.id!==me.id){const b=mk("button","pri","💬 Message");b.onclick=()=>openRoom(dmId(m.id),"🔒 "+m.display_name);r.appendChild(b)}
+    p.appendChild(r);
+  });
+}
+async function loadAdm(){
+  const {data}=await sb.from("profiles").select("*").neq("role","admin").order("created_at",{ascending:false});
+  const p=$("#admp");p.textContent="";const pend=(data||[]).filter(x=>x.status==="pending");
+  $("#tadm").textContent="🛡 Admin"+(pend.length?" ("+pend.length+")":"");
+  p.appendChild(mk("h3",null,"Join Requests ("+pend.length+")"));
+  const act=(id,s)=>async()=>{const {error}=await sb.rpc("set_status",{target:id,new_status:s});if(error)msg(error.message);else{const {data:m}=await sb.from("profiles").select("id,display_name,game_uid,status,role");members={};(m||[]).forEach(x=>{if(x.status==="approved")members[x.id]=x});renderMem();loadAdm()}};
+  pend.forEach(q=>{const r=mk("div","row"),i=mk("div","i");i.append(mk("div",null,q.display_name),mk("div","s","UID "+q.game_uid+" · "+q.email));
+    const a=mk("button","pri","Approve");a.onclick=act(q.id,"approved");const d=mk("button","sm","Reject");d.onclick=act(q.id,"rejected");r.append(i,a,d);p.appendChild(r)});
+  p.appendChild(mk("h3",null,"Members"));
+  (data||[]).filter(x=>x.status==="approved").forEach(q=>{const r=mk("div","row"),i=mk("div","i");i.append(mk("div",null,q.display_name),mk("div","s",q.email));const b=mk("button","sm","Ban");b.onclick=act(q.id,"banned");r.append(i,b);p.appendChild(r)});
+  p.appendChild(mk("h3",null,"New Group"));
+  const r=mk("div","row"),inp=mk("input");inp.placeholder="Group name";inp.style.margin="0";const c=mk("button","pri","Create");
+  c.onclick=async()=>{const n=inp.value.trim();if(!n)return;const id="g"+Date.now().toString(36);const {error}=await sb.from("groups").insert({id,name:n});if(error)msg(error.message);else{groups.push({id,name:n});pills();inp.value=""}};
+  r.append(inp,c);p.appendChild(r);
+}
+
+$("#bl").onclick=async()=>{msg("");const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});if(error)msg("Wrong email or password.")};
+$("#br").onclick=()=>{$("#fl").hidden=true;$("#fr").hidden=false;msg("")};
+$("#bb").onclick=()=>{$("#fr").hidden=true;$("#fl").hidden=false;msg("")};
+$("#bs").onclick=async()=>{
+  const n=$("#rn").value.trim(),u=$("#ru").value.trim(),g=$("#rg").value.trim(),e=$("#re").value.trim(),p=$("#rp").value;
+  if(n.length<2)return msg("Enter your game name.");if(!/^\d{6,14}$/.test(u))return msg("Game UID must be 6-14 digits.");
+  if(g!==GUILD_UID)return msg("Wrong Guild UID.");if(p.length<8)return msg("Password must be at least 8 characters.");
+  const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{display_name:n,game_uid:u,guild_uid:g}}});
+  if(error)return msg(error.message.includes("Database")?"Request failed. Check your Guild UID and Game UID.":error.message);
+  if(!data.session)msg("Confirmation link sent to your email. Confirm, then log in.");
+};
+$("#bf").onclick=async()=>{const e=$("#le").value.trim();if(!e)return msg("Enter your email first.");const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});msg(error?error.message:"Reset link sent to your email.")};
+$("#bn").onclick=async()=>{const {error}=await sb.auth.updateUser({password:$("#np").value});if(error)msg(error.message);else{msg("Password changed.");const {data}=await sb.auth.getSession();route(data.session)}};
+$("#out").onclick=async()=>{if(ch)sb.removeChannel(ch);if(adm)sb.removeChannel(adm);await sb.auth.signOut();location.reload()};
+$("#send").onclick=send;$("#in").onkeydown=e=>{if(e.key==="Enter")send()};
+
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")show("reset");else if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="INITIAL_SESSION")setTimeout(()=>route(s),0)});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
